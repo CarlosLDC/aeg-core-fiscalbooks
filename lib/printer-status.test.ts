@@ -26,8 +26,9 @@ describe('printer-status', () => {
     expect(printerEstatusBadgeClass('desincorporada')).toContain('slate');
   });
 
-  it('lists only enajenada and desincorporada printers in fiscal books', () => {
+  it('lists only enajenada, a_credito and desincorporada printers in fiscal books', () => {
     expect(isFiscalBookListedPrinter('enajenada')).toBe(true);
+    expect(isFiscalBookListedPrinter('a_credito')).toBe(true);
     expect(isFiscalBookListedPrinter('desincorporada')).toBe(true);
     expect(isFiscalBookListedPrinter('asignada')).toBe(false);
     expect(isFiscalBookListedPrinter('laboratorio')).toBe(false);
