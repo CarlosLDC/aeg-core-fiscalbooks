@@ -61,9 +61,17 @@ function LoginForm() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 ml-1 transition-colors">
-              Contraseña
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 ml-1 transition-colors">
+                Contraseña
+              </label>
+              <a
+                href={`${(process.env.NEXT_PUBLIC_ADMIN_APP_URL?.trim() || 'https://aeg-admin.tech').replace(/\/$/, '')}/forgot-password`}
+                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline underline-offset-2"
+              >
+                ¿Olvidaste tu contraseña?
+              </a>
+            </div>
             <div className="relative group">
               <input
                 type={showPassword ? 'text' : 'password'}

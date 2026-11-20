@@ -150,6 +150,13 @@ export function getLoginErrorMessage(error: unknown): string {
       return 'Usuario o contraseña incorrectos';
     }
     if (error.status === 403) {
+      if (
+        error.message &&
+        error.message.trim().length > 0 &&
+        error.message.trim().toLowerCase() !== 'forbidden'
+      ) {
+        return error.message;
+      }
       return 'No tienes permiso para acceder';
     }
     return error.message;
