@@ -79,8 +79,4 @@ export function rolUsuarioLabel(rol: RolUsuario | null | undefined): string | nu
   }
 }
 
-export function canWriteFiscalBook(profile: UserProfile | null | undefined): boolean {
-  return canReadFiscalBook(profile?.role);
-}
-
 export { canCreateAnnualInspection, canCreateTechnicalService, canReadFiscalBook };

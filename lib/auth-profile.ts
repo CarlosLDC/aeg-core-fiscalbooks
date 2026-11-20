@@ -154,6 +154,7 @@ function profileFromMe(
 export async function resolveAndStoreUserProfile(
   token: string,
   remember = false,
+  options: { requireRemoteVerification?: boolean } = {},
 ): Promise<UserProfile> {
   let username = getUsernameFromToken(token);
   let me: Awaited<ReturnType<typeof fetchAuthMe>> | null = null;
@@ -161,29 +162,31 @@ export async function resolveAndStoreUserProfile(
   try {
     me = await fetchAuthMe();
     username = usernameFromMe(me, username);
-  } catch {
-    /* el perfil remoto es opcional si el token trae los claims necesarios */
+  } catch (error) {
+    if (
+      options.requireRemoteVerification ||
+      (error instanceof ApiError && (error.status === 401 || error.status === 403))
+    ) {
+      throw error;
+    }
+    /* el perfil remoto es opcional si el token trae los claims necesarios y no hubo rechazo 401/403 */
   }
 
   if (!username) {
     throw new ApiError('Token de sesión inválido', 401);
   }
 
-  let role = getRoleFromToken(token);
-  let branchId = getBranchIdFromToken(token);
-  let distributorId = getDistributorIdFromToken(token);
+  let role = me ? roleFromMe(me) : null;
+  let branchId = me ? branchIdFromMe(me) : null;
+  let distributorId = me ? distributorIdFromMe(me) : null;
   const name = nameFromMe(me);
   const email = emailFromMe(me, username);
   let userId = userIdFromMe(me) ?? getUserIdFromToken(token);
   let nationalId = nationalIdFromMe(me) ?? getNationalIdFromToken(token);
 
-  if (me) {
-    role = role ?? roleFromMe(me);
-    branchId = branchId ?? branchIdFromMe(me);
-    distributorId = distributorId ?? distributorIdFromMe(me);
-    userId = userId ?? userIdFromMe(me);
-    nationalId = nationalId ?? nationalIdFromMe(me);
-  }
+  role = role ?? getRoleFromToken(token);
+  branchId = branchId ?? getBranchIdFromToken(token);
+  distributorId = distributorId ?? getDistributorIdFromToken(token);
 
   if (!role || !ROLES.includes(role)) {
     throw new ApiError(
@@ -201,7 +204,7 @@ export async function resolveAndStoreUserProfile(
     role,
     branchId: branchId ?? null,
     distributorId: distributorId ?? null,
-    canWriteAnnualInspection: canWriteAnnualInspectionFromMe(me) ?? true,
+    canWriteAnnualInspection: canWriteAnnualInspectionFromMe(me) ?? Boolean(me),
   };
 
   setStoredProfile(

@@ -724,7 +724,10 @@ function FiscalBookDetail({ params }: { params: Promise<{ id: string }> }) {
             doc.setTextColor(120, 120, 120);
             doc.text(`Documento generado por Portal de Auditoría AEG - ${new Date().toLocaleString()}`, 105, 275, { align: 'center' });
 
-            const filename = `${printer.serial_fiscal}-${new Date().getTime()}.pdf`;
+            const safeSerial =
+              (printer.serial_fiscal || 'libro-fiscal')
+                .replace(/[^A-Za-z0-9_-]/g, '_') || 'libro-fiscal';
+            const filename = `${safeSerial}-${new Date().getTime()}.pdf`;
             doc.save(filename);
 
         } catch (error) {

@@ -75,7 +75,11 @@ export function clearLastActivity(): void {
   }
 
   if (typeof document !== 'undefined') {
-    document.cookie = `${ACTIVITY_COOKIE_NAME}=; Path=/; Max-Age=0; SameSite=Lax`;
+    const secure =
+      typeof window !== 'undefined' && window.location.protocol === 'https:'
+        ? '; Secure'
+        : '';
+    document.cookie = `${ACTIVITY_COOKIE_NAME}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
   }
 }
 

@@ -5,26 +5,20 @@ import {
   resolveAndStoreUserProfile,
   type UserProfile,
 } from '@/lib/auth-profile';
-import { setStoredProfile } from '@/lib/auth-profile-storage';
 import {
   clearStoredToken,
   getStoredToken,
   setStoredToken,
 } from '@/lib/auth-storage';
+import { FISCAL_BOOK_RETURN_STORAGE_KEY } from '@/lib/fiscal-book-return-state';
 import {
   clearLastActivity,
   isSessionExpiredByInactivity,
   recordLastActivity,
 } from '@/lib/inactivity-session';
-import {
-  getBranchIdFromToken,
-  getDistributorIdFromToken,
-  getNationalIdFromToken,
-  getRoleFromToken,
-  getUserIdFromToken,
-  getUsernameFromToken,
-  isTokenExpired,
-} from '@/lib/jwt';
+import { getUsernameFromToken, isTokenExpired } from '@/lib/jwt';
+import { SEARCH_RETURN_STORAGE_KEY } from '@/lib/search-return-state';
+import { clearSessionCookie } from '@/lib/session-cookie';
 import type { AuthResponse, LoginRequest } from '@/types/auth';
 import { ApiError } from '@/types/auth';
 
@@ -36,6 +30,16 @@ type RawAuthResponse = Partial<AuthResponse> & {
 
 function extractToken(data: RawAuthResponse): string | null {
   return data.token ?? data.accessToken ?? data.access_token ?? data.jwt ?? null;
+}
+
+function clearTransientReturnStates(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.removeItem(SEARCH_RETURN_STORAGE_KEY);
+    sessionStorage.removeItem(FISCAL_BOOK_RETURN_STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
 }
 
 export async function login(
@@ -58,7 +62,12 @@ export async function login(
 
   setStoredToken(token, remember);
   recordLastActivity();
-  await resolveAndStoreUserProfile(token, remember);
+  try {
+    await resolveAndStoreUserProfile(token, remember);
+  } catch (error) {
+    logout();
+    throw error;
+  }
   return { ...data, token };
 }
 
@@ -67,57 +76,36 @@ export async function establishSessionFromHandoff(
   token: string,
   remember: boolean,
 ): Promise<UserProfile> {
+  if (isTokenExpired(token)) {
+    logout();
+    throw new ApiError('Token de sesión expirado o inválido', 401);
+  }
+
   setStoredToken(token, remember);
   recordLastActivity();
   try {
-    return await resolveAndStoreUserProfile(token, remember);
+    return await resolveAndStoreUserProfile(token, remember, {
+      requireRemoteVerification: true,
+    });
   } catch (error) {
-    const username = getUsernameFromToken(token);
-    const role = getRoleFromToken(token);
-    if (!username || !role) throw error;
-
-    const profile: UserProfile = {
-      userId: getUserIdFromToken(token),
-      username,
-      name: null,
-      email: username,
-      nationalId: getNationalIdFromToken(token),
-      role,
-      branchId: getBranchIdFromToken(token),
-      distributorId: getDistributorIdFromToken(token),
-      canWriteAnnualInspection: true,
-    };
-
-    setStoredProfile(
-      {
-        role: profile.role,
-        userId: profile.userId,
-        branchId: profile.branchId,
-        distributorId: profile.distributorId,
-        name: profile.name,
-        nationalId: profile.nationalId,
-        canWriteAnnualInspection: profile.canWriteAnnualInspection,
-      },
-      remember,
-    );
-
-    return profile;
+    logout();
+    throw error;
   }
 }
 
 export function logout() {
   clearStoredToken();
   clearUserProfile();
+  clearSessionCookie();
   clearLastActivity();
+  clearTransientReturnStates();
 }
 
 export function getSession(): (UserProfile & { token: string }) | null {
   const token = getStoredToken();
   if (!token || isTokenExpired(token) || isSessionExpiredByInactivity()) {
     if (token) {
-      clearStoredToken();
-      clearUserProfile();
-      clearLastActivity();
+      logout();
     }
     return null;
   }

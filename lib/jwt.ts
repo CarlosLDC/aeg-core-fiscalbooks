@@ -6,7 +6,8 @@ export function parseJwtPayload(token: string): JwtPayload | null {
     const payload = token.split('.')[1];
     if (!payload) return null;
     const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
-    const json = atob(base64);
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+    const json = atob(padded);
     return JSON.parse(json) as JwtPayload;
   } catch {
     return null;
@@ -15,7 +16,9 @@ export function parseJwtPayload(token: string): JwtPayload | null {
 
 export function isTokenExpired(token: string): boolean {
   const payload = parseJwtPayload(token);
-  if (!payload?.exp) return false;
+  if (!payload || typeof payload.exp !== 'number' || !Number.isFinite(payload.exp)) {
+    return true;
+  }
   return payload.exp * 1000 <= Date.now();
 }
 

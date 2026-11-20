@@ -17,6 +17,7 @@ export default function AuthHandoffPage() {
     started.current = true;
 
     const { token, remember, next } = parseAuthHandoffHash(window.location.hash);
+    window.history.replaceState(null, '', AUTH_HANDOFF_PATH);
     if (!token) {
       window.location.replace('/login');
       return;
@@ -24,7 +25,6 @@ export default function AuthHandoffPage() {
 
     void establishSessionFromHandoff(token, remember)
       .then(() => {
-        window.history.replaceState(null, '', AUTH_HANDOFF_PATH);
         window.location.replace(next);
       })
       .catch((err) => {
