@@ -235,7 +235,7 @@ export default function ManualPage() {
           <Sub>7.3 Validaciones</Sub>
           <ul className="list-disc pl-5 space-y-1 mb-6">
             <Li>Todos los campos obligatorios completos.</Li>
-            <Li>Fin no anterior al inicio; máximo <strong>8 días</strong> de duración.</Li>
+            <Li>Fin no anterior al inicio; máximo <strong>15 días</strong> de duración.</Li>
             <Li>Solicitud no posterior al fin.</Li>
             <Li>Z final ≥ Z inicial; timestamps Z dentro del período.</Li>
             <Li>Precinto nuevo debe estar &quot;disponible&quot; y ser diferente al actual.</Li>

@@ -325,7 +325,7 @@ El sistema aplica las siguientes validaciones automáticas:
 
 - Todos los campos obligatorios deben estar completos.
 - La fecha de fin no puede ser anterior a la fecha de inicio.
-- Un servicio no puede durar más de **8 días**.
+- Un servicio no puede durar más de **15 días**.
 - La fecha de solicitud no puede ser posterior al fin del servicio.
 - El Reporte Z final no puede ser menor al inicial.
 - Las fechas de los Reportes Z deben estar dentro del período del servicio.

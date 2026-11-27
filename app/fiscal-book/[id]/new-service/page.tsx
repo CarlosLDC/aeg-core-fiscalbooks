@@ -40,7 +40,7 @@ type TecnicoCentroRow = {
   sucursal_estado: string | null;
 };
 
-const MAX_SERVICE_DAYS = 8;
+const MAX_SERVICE_DAYS = 15;
 
 function formatCentroDisplay(r: {
   empresa_razon_social: string | null;
